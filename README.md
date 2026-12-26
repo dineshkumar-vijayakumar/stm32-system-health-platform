@@ -1,5 +1,7 @@
 # System Health Platform for STM32
 
+[![CI](https://github.com/dineshkumar-vijayakumar/stm32-system-health-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/dineshkumar-vijayakumar/stm32-system-health-platform/actions/workflows/ci.yml)
+
 A small, dependency-free **logging + software-watchdog + UDS-inspired
 diagnostics** platform for bare-metal STM32 (tested against Nucleo-F446RE),
 built to study and honestly replicate architectural patterns from Bosch's
@@ -159,6 +161,9 @@ make test     # 3 suites, 43 tests
 make demo     # integrated UDS + watchdog demo
 ```
 
+Every push runs the same tests in GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) with gcc
+and clang, `-Wall -Wextra -Wpedantic -Werror`, AddressSanitizer and UndefinedBehaviorSanitizer.
+
 Built with `-std=c11 -Wall -Wextra -Wpedantic`: 0 warnings.
 
 ### Target (STM32CubeIDE, NUCLEO-F446RE)
@@ -251,6 +256,10 @@ Honest limits of this evidence:
 - UDS is only exercised over UART loopback on target (the request is built in
   firmware). Real CAN transport is not implemented.
 - The `0x31` RoutineControl path is verified on host only.
+- On the target, the UART log shows a few raw bytes before each text line:
+  `diag_log_stop()` sends the binary log record on the same UART as the text.
+  A fix that sends the record as hex text is written but not yet tested on the
+  board.
 
 ## What this project is honestly *not*
 
@@ -270,3 +279,7 @@ Built as part of a focused study of Bosch's real embedded/automotive
 engineering conventions ahead of applying for embedded-systems roles.
 Every citation above links to a real, still-public repository — feel free
 to check the source.
+
+## License
+
+MIT, see [`LICENSE`](LICENSE).
