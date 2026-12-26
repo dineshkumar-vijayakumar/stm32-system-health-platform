@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  host-tests:
+    name: Host unit tests (${{ matrix.cc }}, -Werror, ASan + UBSan)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [gcc, clang]
+    env:
+      STRICT: >-
+        -std=c11 -Wall -Wextra -Wpedantic -Werror
+        -O1 -g -fno-omit-frame-pointer
+        -fsanitize=address,undefined -fno-sanitize-recover=all
+        -Icore -Itests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run the 43 unit tests
+        run: make test CC=${{ matrix.cc }} CFLAGS="$STRICT"
+      - name: Build and run the host demo
+        run: make demo CC=${{ matrix.cc }} CFLAGS="$STRICT"
